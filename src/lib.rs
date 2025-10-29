@@ -54,7 +54,7 @@ impl Closure<'_> {
         ])
     }
 
-    fn ext_proc_it(&mut self, input: TokenStream) -> TokenStream {
+    fn ext_proc_it(&self, input: TokenStream) -> TokenStream {
         let ext = &mut Self { catch_it: self.catch_it, ..Default::default() };
         let proc_it = ext.proc_it(input);
         ext.make_closure().into_iter().chain(proc_it).collect()
@@ -84,7 +84,8 @@ impl Closure<'_> {
                 TokenTree::Ident(ref ident)
                     if ident.to_string() == self.catch_it =>
                 {
-                    result.extend([self.it.get_or_insert(tt).clone()]);
+                    self.it.get_or_insert_with(|| tt.clone());
+                    result.extend([tt]);
                 },
                 TokenTree::Ident(_) | TokenTree::Literal(_) => {
                     result.extend([tt]);
